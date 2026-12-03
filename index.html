@@ -79,7 +79,7 @@
             <h2>Instalar en Android</h2>
             <p>1. Abre el enlace en <strong>Brave</strong> o <strong>Chrome</strong>.</p>
             <p>2. Toca los tres puntos <code>⋮</code> arriba a la derecha.</p>
-            <p>3. Elige <strong>Instalar aplicación</strong> o <strong>Agregar a la pantalla principal</strong>.</p>
+            <p>3. Elige <strong>Instalar aplicación</strong> o <strong>Instalar y crear acceso directo</strong>.</p>
             <button class="modal-close" id="closeHelp">Cerrar</button>
         </div>
     </div>
@@ -215,6 +215,20 @@
         document.getElementById('openHelp').addEventListener('click', () => helpModal.style.display = 'flex');
         document.getElementById('closeHelp').addEventListener('click', () => helpModal.style.display = 'none');
         helpModal.addEventListener('click', (e) => { if (e.target === helpModal) helpModal.style.display = 'none'; });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const swCode = `
+                    self.addEventListener('install', () => self.skipWaiting());
+                    self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+                    });
+                `;
+                const swUrl = URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }));
+                navigator.serviceWorker.register(swUrl, { scope: './' }).catch(() => {});
+            });
+        }
     </script>
 </body>
 </html>
